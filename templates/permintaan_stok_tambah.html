@@ -19,7 +19,7 @@
         <select name="produk_id" required>
             <option value="">Pilih produk</option>
             {% for item in produk %}
-            <option value="{{ item.id }}">{{ item.nama }} (stok gudang: {{ item.stok }})</option>
+            <option value="{{ item.id }}">{{ item.nama }}</option>
             {% endfor %}
         </select>
         <label>Jumlah</label>

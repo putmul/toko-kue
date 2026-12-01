@@ -375,21 +375,30 @@ def get_sales_trend(start_date, end_date, cabang_id=None):
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
     try:
-        branch_filter = "AND cabang_id = %s" if cabang_id is not None else ""
+        branch_filter = "AND t.cabang_id = %s" if cabang_id is not None else ""
         params = [start_date, end_date]
         if cabang_id is not None:
             params.append(cabang_id)
         cursor.execute(f"""
             SELECT
-                tanggal,
-                SUM(pendapatan_berhasil) AS pendapatan,
-                SUM(transaksi_berhasil) AS transaksi_berhasil,
-                SUM(transaksi_selesai) AS transaksi_selesai,
-                SUM(transaksi_dibatalkan) AS transaksi_dibatalkan
-            FROM mis_penjualan_harian
-            WHERE tanggal BETWEEN %s AND %s {branch_filter}
-            GROUP BY tanggal
-            ORDER BY tanggal
+                DATE(t.tanggal) AS tanggal,
+                SUM(CASE
+                    WHEN t.status = 'selesai'
+                     AND COALESCE(r.status_rekap, 'berhasil') = 'berhasil'
+                    THEN t.total_harga ELSE 0
+                END) AS pendapatan,
+                SUM(CASE
+                    WHEN t.status = 'selesai'
+                     AND COALESCE(r.status_rekap, 'berhasil') = 'berhasil'
+                    THEN 1 ELSE 0
+                END) AS transaksi_berhasil,
+                SUM(t.status = 'selesai') AS transaksi_selesai,
+                SUM(t.status = 'dibatalkan') AS transaksi_dibatalkan
+            FROM transaksi t
+            LEFT JOIN rekap_transaksi r ON r.transaksi_id = t.id
+            WHERE DATE(t.tanggal) BETWEEN %s AND %s {branch_filter}
+            GROUP BY DATE(t.tanggal)
+            ORDER BY DATE(t.tanggal)
         """, params)
         source = {row["tanggal"]: row for row in cursor.fetchall()}
 

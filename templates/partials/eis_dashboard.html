@@ -1,4 +1,39 @@
 <section class="eis-dashboard" data-eis-dashboard data-eis-admin="{{ '1' if user.role == 'admin' else '0' }}">
+    {% if user.role == 'manajer_cabang' %}
+    <div class="eis-section-heading">
+        <div>
+            <span class="eyebrow">EXECUTIVE INFORMATION SYSTEM</span>
+            <h2>Performa Cabang</h2>
+            <p>Produk terlaris dan statistik kasir cabang Anda.</p>
+        </div>
+        <div class="eis-refresh-state" data-eis-refresh-state>Memuat data...</div>
+    </div>
+    <div class="eis-toolbar">
+        <label>Dari <input type="date" data-eis-start-date></label>
+        <label>Sampai <input type="date" data-eis-end-date></label>
+        <button type="button" class="button-success" data-eis-range-apply>Tampilkan</button>
+    </div>
+    <div class="eis-error" data-eis-error hidden></div>
+    <article class="eis-panel">
+        <div class="eis-panel-heading">
+            <div><h3>Produk Terlaris</h3><p>Berdasarkan unit terjual pada rentang tanggal.</p></div>
+        </div>
+        <div class="mis-bar-list" data-eis-top-products>
+            <div class="eis-empty">Memuat data...</div>
+        </div>
+    </article>
+    <article class="eis-panel">
+        <div class="eis-panel-heading">
+            <div><h3>Performa Kasir</h3><p>Statistik transaksi kasir aktif di cabang Anda.</p></div>
+        </div>
+        <div class="eis-table-wrap">
+            <table class="eis-table">
+                <thead><tr><th>Kasir</th><th>Jumlah Transaksi</th><th>Transaksi Selesai</th><th>Total Penjualan</th></tr></thead>
+                <tbody data-eis-cashiers></tbody>
+            </table>
+        </div>
+    </article>
+    {% else %}
     <div class="eis-section-heading">
         <div>
             <span class="eyebrow">EXECUTIVE INFORMATION SYSTEM</span>
@@ -70,6 +105,15 @@
 
     <article class="eis-panel">
         <div class="eis-panel-heading">
+            <div><h3>Produk Terlaris</h3><p>Berdasarkan jumlah unit terjual pada bulan yang dipilih.</p></div>
+        </div>
+        <div class="mis-bar-list" data-eis-top-products>
+            <div class="eis-empty">Memuat data...</div>
+        </div>
+    </article>
+
+    <article class="eis-panel">
+        <div class="eis-panel-heading">
             <div><h3>Rating Karyawan</h3><p>Produktivitas diambil dari aktivitas sistem; komponen lainnya dinilai atasan.</p></div>
         </div>
         <div class="eis-table-wrap">
@@ -83,6 +127,7 @@
             </table>
         </div>
     </article>
+    {% endif %}
 </section>
 
 <script src="{{ url_for('static', filename='eis_dashboard.js') }}"></script>

@@ -4,7 +4,7 @@ from calendar import monthrange
 from datetime import date
 
 from model.database import get_connection, get_eis_connection
-from service.mis import refresh_mis_data
+from service.mis import get_top_products, refresh_mis_data
 
 
 PERFORMANCE_WEIGHTS = {
@@ -327,6 +327,9 @@ def get_eis_dashboard(period, cabang_id=None):
         connection.close()
 
     branches = _source_branches(cabang_id)
+    top_products = get_top_products(
+        start_date, _period_bounds(period)[1], cabang_id
+    )
     candidates = get_rating_candidates(period, cabang_id)
     rating_by_employee = {row["employee_id"]: row for row in ratings}
     for candidate in candidates:
@@ -362,11 +365,78 @@ def get_eis_dashboard(period, cabang_id=None):
             "cabang_perlu_perhatian": below_target,
         },
         "branches": branches,
+        "top_products": [serialize(row) for row in top_products],
         "performance": [serialize(row) for row in performance],
         "ratings": [serialize(row) for row in ratings],
         "rating_candidates": [serialize(row) for row in candidates],
         "meta": {"last_refresh": _iso(last_refresh["selesai_pada"]) if last_refresh else None},
     }
+
+
+def get_manager_eis_dashboard(start_date, end_date, cabang_id):
+    """Return operational product and cashier stats for a manager's branch."""
+    connection = get_connection()
+    cursor = connection.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT p.id AS produk_id, p.nama,
+                   SUM(dt.jumlah) AS jumlah_terjual,
+                   SUM(dt.subtotal) AS pendapatan
+            FROM transaksi t
+            JOIN detail_transaksi dt ON dt.transaksi_id = t.id
+            JOIN produk p ON p.id = dt.produk_id
+            LEFT JOIN rekap_transaksi r ON r.transaksi_id = t.id
+            WHERE t.cabang_id = %s
+              AND DATE(t.tanggal) BETWEEN %s AND %s
+              AND t.status = 'selesai'
+              AND COALESCE(r.status_rekap, 'berhasil') = 'berhasil'
+            GROUP BY p.id, p.nama
+            ORDER BY jumlah_terjual DESC, pendapatan DESC
+            LIMIT 10
+        """, (cabang_id, start_date, end_date))
+        top_products = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT e.id AS employee_id, u.nama AS nama_karyawan,
+                   COUNT(t.id) AS jumlah_transaksi,
+                   SUM(CASE WHEN t.status = 'selesai' THEN 1 ELSE 0 END)
+                       AS transaksi_selesai,
+                   COALESCE(SUM(CASE
+                       WHEN t.status = 'selesai'
+                        AND COALESCE(r.status_rekap, 'berhasil') = 'berhasil'
+                       THEN t.total_harga ELSE 0
+                   END), 0) AS total_penjualan
+            FROM employee e
+            JOIN users u ON u.id = e.user_id
+            LEFT JOIN transaksi t
+              ON t.kasir_id = e.id
+             AND DATE(t.tanggal) BETWEEN %s AND %s
+            LEFT JOIN rekap_transaksi r ON r.transaksi_id = t.id
+            WHERE e.cabang_id = %s
+              AND e.status = 'aktif'
+              AND e.jabatan = 'kasir'
+            GROUP BY e.id, u.nama
+            ORDER BY total_penjualan DESC, u.nama
+        """, (start_date, end_date, cabang_id))
+        cashiers = cursor.fetchall()
+        return {
+            "top_products": [{
+                "produk_id": row["produk_id"],
+                "nama": row["nama"],
+                "jumlah_terjual": _integer(row["jumlah_terjual"]),
+                "pendapatan": _number(row["pendapatan"]),
+            } for row in top_products],
+            "cashiers": [{
+                "employee_id": row["employee_id"],
+                "nama_karyawan": row["nama_karyawan"],
+                "jumlah_transaksi": _integer(row["jumlah_transaksi"]),
+                "transaksi_selesai": _integer(row["transaksi_selesai"]),
+                "total_penjualan": _number(row["total_penjualan"]),
+            } for row in cashiers],
+        }
+    finally:
+        cursor.close()
+        connection.close()
 
 
 def get_rating_candidates(period, cabang_id=None):

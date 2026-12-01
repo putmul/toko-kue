@@ -36,9 +36,11 @@
             <tr>
                 <th>Produk</th>
                 <th>Harga</th>
+                {% if user.role == 'admin' %}
                 <th>Stok Gudang</th>
                 <th>Cabang</th>
-                <th>Stok Cabang</th>
+                {% endif %}
+                <th>{{ 'Stok Cabang' if user.role == 'admin' else 'Stok di Cabang Anda' }}</th>
                 <th>Aksi</th>
             </tr>
         </thead>
@@ -54,11 +56,10 @@
                 Rp {{ "{:,.0f}".format(item.harga) }}
             </td>
 
-            <td>
-                {{ item.stok_gudang }}
-            </td>
-
+            {% if user.role == 'admin' %}
+            <td>{{ item.stok_gudang }}</td>
             <td>{{ item.cabang }}</td>
+            {% endif %}
             <td>{{ item.stok_cabang }}</td>
             <td>
                 {% if user.role == 'admin' %}

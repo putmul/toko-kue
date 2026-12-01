@@ -1,4 +1,5 @@
 from datetime import date
+from datetime import timedelta
 
 from flask import jsonify, request, session
 
@@ -8,6 +9,7 @@ from service.eis import (
     _period_bounds,
     approve_rating,
     get_eis_dashboard,
+    get_manager_eis_dashboard,
     refresh_eis_data,
     upsert_rating,
     upsert_target,
@@ -64,6 +66,44 @@ def register(app):
         except Exception:
             app.logger.exception("Gagal memuat dashboard EIS")
             return jsonify(error="Data dashboard EIS gagal dimuat."), 500
+
+    @app.route("/api/eis/manager-dashboard")
+    def eis_manager_dashboard_api():
+        try:
+            if "user" not in session or session["user"]["role"] != "manajer_cabang":
+                return jsonify(error="Dashboard ini khusus manajer cabang."), 403
+            branch_id, error_response = resolve_scope()
+            if error_response:
+                return error_response
+
+            today = date.today()
+            default_start = today - timedelta(days=29)
+            try:
+                start_date = date.fromisoformat(
+                    request.args.get("start_date", default_start.isoformat())
+                )
+                end_date = date.fromisoformat(
+                    request.args.get("end_date", today.isoformat())
+                )
+            except ValueError:
+                return jsonify(error="Format tanggal harus YYYY-MM-DD."), 400
+            if start_date > end_date:
+                return jsonify(error="Tanggal mulai tidak boleh melewati tanggal akhir."), 400
+            if (end_date - start_date).days > 366:
+                return jsonify(error="Rentang laporan maksimal 367 hari."), 400
+
+            data = get_manager_eis_dashboard(start_date, end_date, branch_id)
+            return jsonify({
+                "filters": {
+                    "start_date": start_date.isoformat(),
+                    "end_date": end_date.isoformat(),
+                    "cabang_id": branch_id,
+                },
+                **data,
+            })
+        except Exception:
+            app.logger.exception("Gagal memuat EIS manajer cabang")
+            return jsonify(error="Data EIS manajer gagal dimuat."), 500
 
     @app.route("/api/eis/refresh", methods=["POST"])
     def eis_refresh_api():

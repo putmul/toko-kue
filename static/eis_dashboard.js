@@ -192,6 +192,7 @@
             renderBranches(payload.branches || [], payload.performance || []);
             renderPerformance(payload.performance || []);
             renderRatings(payload.rating_candidates || []);
+            renderTopProducts(payload.top_products || []);
             refreshState.textContent = payload.meta && payload.meta.last_refresh ? `Diperbarui ${payload.meta.last_refresh}` : 'Belum disinkronkan';
         } catch (error) {
             showError(error.message);
@@ -199,6 +200,74 @@
         } finally {
             refreshButton.disabled = false;
         }
+    }
+
+    function renderTopProducts(products) {
+        const container = root.querySelector('[data-eis-top-products]');
+        if (!container) return;
+        if (!products.length) {
+            container.innerHTML = '<div class="eis-empty">Belum ada produk terjual pada rentang ini.</div>';
+            return;
+        }
+        const max = Math.max(...products.map(item => Number(item.jumlah_terjual) || 0), 1);
+        container.innerHTML = products.map(item => {
+            const width = Math.max(5, Number(item.jumlah_terjual || 0) / max * 100);
+            return `<div class="mis-bar-row">
+                <div class="mis-bar-label"><span>${escapeHtml(item.nama)}</span><strong>${number.format(item.jumlah_terjual || 0)} unit</strong></div>
+                <div class="mis-bar-track"><span style="width:${width}%"></span></div>
+                <small>${currency.format(item.pendapatan || 0)}</small>
+            </div>`;
+        }).join('');
+    }
+
+    async function loadManagerDashboard() {
+        const startInput = root.querySelector('[data-eis-start-date]');
+        const endInput = root.querySelector('[data-eis-end-date]');
+        const applyButton = root.querySelector('[data-eis-range-apply]');
+        clearError();
+        applyButton.disabled = true;
+        refreshState.textContent = 'Memuat data...';
+        try {
+            const query = new URLSearchParams({
+                start_date: startInput.value,
+                end_date: endInput.value
+            });
+            const response = await fetch(`/api/eis/manager-dashboard?${query}`, {
+                credentials: 'same-origin'
+            });
+            const payload = await response.json();
+            if (!response.ok) throw new Error(payload.error || 'Dashboard EIS gagal dimuat.');
+            renderTopProducts(payload.top_products || []);
+            const cashiers = payload.cashiers || [];
+            const body = root.querySelector('[data-eis-cashiers]');
+            body.innerHTML = cashiers.length ? cashiers.map(item => `<tr>
+                <td>${escapeHtml(item.nama_karyawan)}</td>
+                <td>${number.format(item.jumlah_transaksi || 0)}</td>
+                <td>${number.format(item.transaksi_selesai || 0)}</td>
+                <td>${currency.format(item.total_penjualan || 0)}</td>
+            </tr>`).join('') : '<tr><td colspan="4" class="eis-empty">Belum ada kasir aktif di cabang ini.</td></tr>';
+            refreshState.textContent = `Periode ${payload.filters.start_date} – ${payload.filters.end_date}`;
+        } catch (error) {
+            showError(error.message);
+            refreshState.textContent = 'Gagal memuat data';
+        } finally {
+            applyButton.disabled = false;
+        }
+    }
+
+    if (!isAdmin) {
+        const end = new Date();
+        const start = new Date(end);
+        start.setDate(start.getDate() - 29);
+        const localDate = value => [
+            value.getFullYear(), String(value.getMonth() + 1).padStart(2, '0'),
+            String(value.getDate()).padStart(2, '0')
+        ].join('-');
+        root.querySelector('[data-eis-start-date]').value = localDate(start);
+        root.querySelector('[data-eis-end-date]').value = localDate(end);
+        root.querySelector('[data-eis-range-apply]').addEventListener('click', loadManagerDashboard);
+        loadManagerDashboard();
+        return;
     }
 
     periodInput.value = currentPeriod();

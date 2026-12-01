@@ -201,7 +201,6 @@
             if (!response.ok) throw new Error(payload.error || 'Dashboard gagal dimuat.');
             renderKpi(payload.kpi);
             renderSalesChart(payload.sales_trend || []);
-            renderProducts(payload.top_products || []);
             renderBranches(payload.branch_comparison || []);
             renderStock(payload.stock || {});
             renderAlerts(payload.alerts || []);
