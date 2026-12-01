@@ -1,0 +1,88 @@
+<section class="eis-dashboard" data-eis-dashboard data-eis-admin="{{ '1' if user.role == 'admin' else '0' }}">
+    <div class="eis-section-heading">
+        <div>
+            <span class="eyebrow">EXECUTIVE INFORMATION SYSTEM</span>
+            <h2>Performa Strategis</h2>
+            <p>Evaluasi cabang berdasarkan target bulanan dan rating karyawan.</p>
+        </div>
+        <div class="eis-refresh-state" data-eis-refresh-state>Memuat data...</div>
+    </div>
+
+    <div class="eis-toolbar">
+        <label>Bulan laporan
+            <input type="month" data-eis-period>
+        </label>
+        <button type="button" class="button-success" data-eis-refresh>Sinkronkan EIS</button>
+    </div>
+
+    <div class="eis-error" data-eis-error hidden></div>
+
+    <div class="eis-kpi-grid">
+        <article class="eis-kpi-card">
+            <span>Total Target Pendapatan</span>
+            <strong data-eis-kpi="target_pendapatan">-</strong>
+        </article>
+        <article class="eis-kpi-card">
+            <span>Aktual Pendapatan</span>
+            <strong data-eis-kpi="aktual_pendapatan">-</strong>
+        </article>
+        <article class="eis-kpi-card">
+            <span>Pencapaian Target</span>
+            <strong data-eis-kpi="capaian_pendapatan">-</strong>
+        </article>
+        <article class="eis-kpi-card">
+            <span>Rata-rata Skor Cabang</span>
+            <strong data-eis-kpi="rata_rata_skor">-</strong>
+            <small data-eis-kpi-caption>Belum ada skor</small>
+        </article>
+    </div>
+
+    {% if user.role == 'admin' %}
+    <article class="eis-panel eis-target-panel">
+        <div class="eis-panel-heading">
+            <div><h3>Target Bulanan Cabang</h3><p>Target digunakan sebagai dasar matriks performa.</p></div>
+        </div>
+        <form class="eis-target-form" data-eis-target-form>
+            <label>Cabang <select name="cabang_id" data-eis-branch-select required></select></label>
+            <label>Pendapatan <input name="target_pendapatan" type="number" min="0" step="1000" required></label>
+            <label>Transaksi <input name="target_transaksi" type="number" min="0" required></label>
+            <label>Transaksi selesai <input name="target_transaksi_selesai" type="number" min="0" required></label>
+            <label>Pemenuhan stok (%) <input name="target_pemenuhan_stok" type="number" min="0" max="100" step="0.01" required></label>
+            <button type="submit" class="button-success">Simpan Target</button>
+        </form>
+    </article>
+    {% endif %}
+
+    <article class="eis-panel">
+        <div class="eis-panel-heading">
+            <div><h3>Matriks Performa Cabang</h3><p>Aktual dibandingkan dengan target bulan yang dipilih.</p></div>
+        </div>
+        <div class="eis-table-wrap">
+            <table class="eis-table">
+                <thead><tr>
+                    <th>Cabang</th><th>Pendapatan</th><th>Transaksi</th>
+                    <th>Selesai</th><th>Pemenuhan stok</th><th>Skor</th><th>Status</th>
+                </tr></thead>
+                <tbody data-eis-performance></tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="eis-panel">
+        <div class="eis-panel-heading">
+            <div><h3>Rating Karyawan</h3><p>Produktivitas diambil dari aktivitas sistem; komponen lainnya dinilai atasan.</p></div>
+        </div>
+        <div class="eis-table-wrap">
+            <table class="eis-table eis-rating-table">
+                <thead><tr>
+                    <th>Karyawan</th><th>Jabatan</th><th>Aktivitas</th>
+                    <th>Produktivitas</th><th>Kualitas</th><th>Kedisiplinan</th>
+                    <th>Pelayanan</th><th>Nilai akhir</th><th>Aksi</th>
+                </tr></thead>
+                <tbody data-eis-ratings></tbody>
+            </table>
+        </div>
+    </article>
+</section>
+
+<script src="{{ url_for('static', filename='eis_dashboard.js') }}"></script>

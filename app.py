@@ -13,6 +13,7 @@ from routes.knowledge import register as register_knowledge
 from routes.mis import register as register_mis
 from routes.dss import register as register_dss 
 from routes.expert import register as register_expert
+from routes.eis import register as register_eis
 
 
 app = Flask(__name__)
@@ -32,6 +33,7 @@ register_knowledge(app)
 register_mis(app)
 register_dss(app)
 register_expert(app)
+register_eis(app)
 
 
 if __name__ == "__main__":

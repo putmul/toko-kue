@@ -18,6 +18,13 @@ def register(app):
 
         cabang = get_semua_cabang(aktif_saja=True)
         selected_cabang = request.args.get("cabang_id", session.get("cabang_id"))
+        if selected_cabang is None:
+            toko_utama = next(
+                (item for item in cabang if item["nama"].strip().casefold() == "toko utama"),
+                None
+            )
+            if toko_utama:
+                selected_cabang = toko_utama["id"]
         try:
             selected_cabang = int(selected_cabang) if selected_cabang is not None else None
         except ValueError:
@@ -43,11 +50,17 @@ def register(app):
 
         produk = get_semua_produk(selected_cabang)
 
+        jumlah_di_keranjang = {
+            item["produk_id"]: item["jumlah"]
+            for item in session.get("keranjang", [])
+        }
         return render_template(
             "katalog.html",
             produk=produk,
             cabang=cabang,
             cabang_id=selected_cabang,
+            jumlah_di_keranjang=jumlah_di_keranjang,
+            jumlah_keranjang=sum(jumlah_di_keranjang.values()),
             keranjang_dikosongkan=keranjang_dikosongkan,
             user=session["user"]
         )
@@ -81,33 +94,35 @@ def register(app):
         if not produk_dipilih:
             return "Produk tidak ditemukan.", 404
 
+        try:
+            jumlah_diminta = int(request.form.get("jumlah", 1))
+        except (TypeError, ValueError):
+            jumlah_diminta = 1
+        if jumlah_diminta < 1:
+            jumlah_diminta = 1
+
         keranjang = session.get("keranjang", [])
+        item_keranjang = next(
+            (item for item in keranjang if item["produk_id"] == produk_id),
+            None
+        )
+        jumlah_sebelumnya = item_keranjang["jumlah"] if item_keranjang else 0
+        if jumlah_sebelumnya + jumlah_diminta > produk_dipilih["stok"]:
+            return redirect(url_for("katalog"))
 
-        # Cek apakah produk sudah ada
-        for item in keranjang:
-
-            if item["produk_id"] == produk_id:
-
-                if item["jumlah"] + 1 > produk_dipilih["stok"]:
-                    return "Jumlah melebihi stok.", 400
-
-                item["jumlah"] += 1
-
-                session["keranjang"] = keranjang
-
-                return redirect(url_for("keranjang"))
-
-        # Produk baru
-        keranjang.append({
-            "produk_id": produk_id,
-            "nama": produk_dipilih["nama"],
-            "harga": float(produk_dipilih["harga"]),
-            "jumlah": 1
-        })
+        if item_keranjang:
+            item_keranjang["jumlah"] += jumlah_diminta
+        else:
+            keranjang.append({
+                "produk_id": produk_id,
+                "nama": produk_dipilih["nama"],
+                "harga": float(produk_dipilih["harga"]),
+                "jumlah": jumlah_diminta
+            })
 
         session["keranjang"] = keranjang
 
-        return redirect(url_for("keranjang"))
+        return redirect(url_for("katalog"))
 
     @app.route("/keranjang")
     def keranjang():

@@ -38,10 +38,55 @@
                 <div class="quick-card"><span class="quick-icon">{{ icon('users') }}</span><div><strong>Organisasi</strong><small>Cabang dan employee</small></div></div>
                 <div class="quick-card"><span class="quick-icon">{{ icon('book') }}</span><div><strong>Knowledge</strong><small>SOP, resep, dan materi pelatihan</small></div></div>
             </div>
-            {% include 'partials/mis_dashboard.html' %}
+            <div class="dashboard-tabs" data-dashboard-tabs>
+                <div class="dashboard-tab-list" role="tablist" aria-label="Sistem informasi dashboard">
+                    <button
+                        type="button"
+                        class="dashboard-tab active"
+                        role="tab"
+                        id="dashboard-tab-mis"
+                        data-dashboard-tab="mis"
+                        aria-controls="dashboard-panel-mis"
+                        aria-selected="true">
+                        MIS
+                    </button>
+                    <button
+                        type="button"
+                        class="dashboard-tab"
+                        role="tab"
+                        id="dashboard-tab-eis"
+                        data-dashboard-tab="eis"
+                        aria-controls="dashboard-panel-eis"
+                        aria-selected="false"
+                        tabindex="-1">
+                        EIS
+                    </button>
+                </div>
+
+                <section
+                    class="dashboard-tab-panel"
+                    id="dashboard-panel-mis"
+                    data-dashboard-panel="mis"
+                    role="tabpanel"
+                    aria-labelledby="dashboard-tab-mis">
+                    {% include 'partials/mis_dashboard.html' %}
+                </section>
+
+                <section
+                    class="dashboard-tab-panel"
+                    id="dashboard-panel-eis"
+                    data-dashboard-panel="eis"
+                    role="tabpanel"
+                    aria-labelledby="dashboard-tab-eis"
+                    hidden>
+                    {% include 'partials/eis_dashboard.html' %}
+                </section>
+            </div>
         </div>
     </main>
 </div>
+
+<script src="{{ url_for('static', filename='dashboard_tabs.js') }}"></script>
 
 </body>
 </html>

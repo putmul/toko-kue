@@ -72,40 +72,25 @@
 
         <div class="product-card">
 
-            <h2>
-                {{ item.nama }}
-            </h2>
+            <div class="product-info">
+                <h2>{{ item.nama }}</h2>
+                <p class="price">Rp {{ "{:,.0f}".format(item.harga) }}</p>
+                <p class="product-stock">Stok: {{ item.stok }}{% if jumlah_di_keranjang.get(item.id, 0) %} · Dipilih: {{ jumlah_di_keranjang[item.id] }}{% endif %}</p>
+            </div>
 
-            <p class="price">
-                Rp {{ "{:,.0f}".format(item.harga) }}
-            </p>
-
-            <p>
-                Stok: {{ item.stok }}
-            </p>
-
-
-            {% if cabang_id and item.stok > 0 %}
-
-            <form
-                method="POST"
-                action="{{ url_for(
-                    'tambah_keranjang',
-                    produk_id=item.id
-                ) }}"
-            >
-
-                <button type="submit">
-                    {{ icon('cart') }} Tambah ke Keranjang
-                </button>
-
+            {% if cabang_id and item.stok > jumlah_di_keranjang.get(item.id, 0) %}
+            <form class="product-order-form" method="POST" action="{{ url_for('tambah_keranjang', produk_id=item.id) }}">
+                <div class="quantity-control" aria-label="Pilih jumlah {{ item.nama }}">
+                    <button type="button" class="quantity-step" data-step="-1" aria-label="Kurangi">−</button>
+                    <input type="number" name="jumlah" min="1" max="{{ item.stok - jumlah_di_keranjang.get(item.id, 0) }}" value="1" aria-label="Jumlah kue" required>
+                    <button type="button" class="quantity-step" data-step="1" aria-label="Tambah">+</button>
+                </div>
+                <button type="submit">Tambah</button>
             </form>
 
             {% else %}
 
-            <button disabled>
-                Stok Habis
-            </button>
+            <button disabled>{{ 'Stok Habis' if item.stok <= 0 else 'Stok Maksimal Dipilih' }}</button>
 
             {% endif %}
 
@@ -116,9 +101,24 @@
     </div>
 
 </div>
+{% if jumlah_keranjang > 0 %}
+<a class="catalog-cart-button" href="{{ url_for('keranjang') }}">
+    {{ icon('cart') }} Lihat Keranjang <span>{{ jumlah_keranjang }}</span>
+</a>
+{% endif %}
     </main>
 </div>
 
+<script>
+document.querySelectorAll(".quantity-step").forEach((button) => {
+    button.addEventListener("click", () => {
+        const input = button.parentElement.querySelector('input[name="jumlah"]');
+        const min = Number(input.min) || 1;
+        const max = Number(input.max) || 1;
+        input.value = Math.max(min, Math.min(max, Number(input.value || min) + Number(button.dataset.step)));
+    });
+});
+</script>
 </body>
 
 </html>
