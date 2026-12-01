@@ -38,7 +38,7 @@
         <div>
             <span class="eyebrow">EXECUTIVE INFORMATION SYSTEM</span>
             <h2>Performa Strategis</h2>
-            <p>Evaluasi cabang berdasarkan target bulanan dan rating karyawan.</p>
+            <p>Evaluasi cabang dan aktivitas karyawan berdasarkan data operasional.</p>
         </div>
         <div class="eis-refresh-state" data-eis-refresh-state>Memuat data...</div>
     </div>
@@ -47,7 +47,6 @@
         <label>Bulan laporan
             <input type="month" data-eis-period>
         </label>
-        <button type="button" class="button-success" data-eis-refresh>Sinkronkan EIS</button>
     </div>
 
     <div class="eis-error" data-eis-error hidden></div>
@@ -71,22 +70,6 @@
             <small data-eis-kpi-caption>Belum ada skor</small>
         </article>
     </div>
-
-    {% if user.role == 'admin' %}
-    <article class="eis-panel eis-target-panel">
-        <div class="eis-panel-heading">
-            <div><h3>Target Bulanan Cabang</h3><p>Target digunakan sebagai dasar matriks performa.</p></div>
-        </div>
-        <form class="eis-target-form" data-eis-target-form>
-            <label>Cabang <select name="cabang_id" data-eis-branch-select required></select></label>
-            <label>Pendapatan <input name="target_pendapatan" type="number" min="0" step="1000" required></label>
-            <label>Transaksi <input name="target_transaksi" type="number" min="0" required></label>
-            <label>Transaksi selesai <input name="target_transaksi_selesai" type="number" min="0" required></label>
-            <label>Pemenuhan stok (%) <input name="target_pemenuhan_stok" type="number" min="0" max="100" step="0.01" required></label>
-            <button type="submit" class="button-success">Simpan Target</button>
-        </form>
-    </article>
-    {% endif %}
 
     <article class="eis-panel">
         <div class="eis-panel-heading">
@@ -114,15 +97,19 @@
 
     <article class="eis-panel">
         <div class="eis-panel-heading">
-            <div><h3>Rating Karyawan</h3><p>Produktivitas diambil dari aktivitas sistem; komponen lainnya dinilai atasan.</p></div>
+            <div><h3>Aktivitas dan Performa Karyawan</h3><p>Indeks performa dihitung otomatis dari aktivitas sistem pada periode terpilih.</p></div>
         </div>
         <div class="eis-table-wrap">
             <table class="eis-table eis-rating-table">
+                {% if user.role == 'admin' %}
+                <thead><tr><th>Karyawan</th><th>Jabatan</th><th>Aktivitas Sistem</th><th>Indeks Aktivitas Otomatis</th></tr></thead>
+                {% else %}
                 <thead><tr>
                     <th>Karyawan</th><th>Jabatan</th><th>Aktivitas</th>
                     <th>Produktivitas</th><th>Kualitas</th><th>Kedisiplinan</th>
                     <th>Pelayanan</th><th>Nilai akhir</th><th>Aksi</th>
                 </tr></thead>
+                {% endif %}
                 <tbody data-eis-ratings></tbody>
             </table>
         </div>

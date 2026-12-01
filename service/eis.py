@@ -465,6 +465,8 @@ def get_rating_candidates(period, cabang_id=None):
               ON ds.employee_id = e.id
              AND DATE(ds.tanggal) BETWEEN %s AND %s
             WHERE e.status = 'aktif'
+              AND LOWER(e.jabatan) NOT IN ('admin', 'administrator', 'kasir')
+              AND LOWER(u.role) NOT IN ('admin', 'administrator', 'kasir')
         """
         params = [start_date, end_date] * 4
         if cabang_id is not None:

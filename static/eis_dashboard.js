@@ -109,10 +109,19 @@
     function renderRatings(candidates) {
         const body = root.querySelector('[data-eis-ratings]');
         if (!candidates.length) {
-            body.innerHTML = '<tr><td colspan="9" class="eis-empty">Belum ada karyawan aktif pada cakupan ini.</td></tr>';
+            body.innerHTML = `<tr><td colspan="${isAdmin ? 4 : 9}" class="eis-empty">Belum ada karyawan aktif pada cakupan ini.</td></tr>`;
             return;
         }
         const defaultProductivity = productivityDefault(candidates);
+        if (isAdmin) {
+            body.innerHTML = candidates.map(candidate => `<tr>
+                <td><strong>${escapeHtml(candidate.nama_karyawan)}</strong><small>${escapeHtml(candidate.cabang || '')}</small></td>
+                <td>${escapeHtml(candidate.jabatan || '-')}</td>
+                <td>${number.format(candidate.aktivitas_sistem || 0)}</td>
+                <td><strong>${number.format(defaultProductivity(candidate))}/100</strong></td>
+            </tr>`).join('');
+            return;
+        }
         body.innerHTML = candidates.map(candidate => {
             const rating = candidate.rating || {};
             const locked = rating.status === 'disetujui';
@@ -181,7 +190,7 @@
 
     async function loadDashboard(refresh) {
         clearError();
-        refreshButton.disabled = true;
+        if (refreshButton) refreshButton.disabled = true;
         refreshState.textContent = 'Memuat data...';
         try {
             const query = new URLSearchParams({ period: periodInput.value, refresh: refresh ? '1' : '0' });
@@ -198,7 +207,7 @@
             showError(error.message);
             refreshState.textContent = 'Gagal memuat data';
         } finally {
-            refreshButton.disabled = false;
+            if (refreshButton) refreshButton.disabled = false;
         }
     }
 
@@ -271,7 +280,7 @@
     }
 
     periodInput.value = currentPeriod();
-    refreshButton.addEventListener('click', () => loadDashboard(true));
+    if (refreshButton) refreshButton.addEventListener('click', () => loadDashboard(true));
     periodInput.addEventListener('change', () => loadDashboard(true));
     const targetForm = root.querySelector('[data-eis-target-form]');
     if (targetForm) targetForm.addEventListener('submit', event => {
