@@ -16,22 +16,16 @@
     <div class="sidebar-section-label">Menu Utama</div>
     <div class="sidebar-menu">
         {% if user.role == 'admin' %}
-        {% if not in_knowledge %}<a class="sidebar-link {% if request.endpoint == 'admin' %}active{% endif %}" href="{{ url_for('admin') }}">{{ icon('dashboard') }}<em>Dashboard</em></a>{% endif %}
         {% if in_knowledge %}
-        <div class="sidebar-group expanded" data-sidebar-group="admin-knowledge">
-            <button class="sidebar-group-toggle" type="button">{{ icon('book') }}<em>Management Artikel</em><b>{{ icon('chevron-down') }}</b></button>
-            <div class="sidebar-group-items">
-                <a class="sidebar-link {% if request.endpoint == 'knowledge_index' and not request.args %}active{% endif %}" href="{{ url_for('knowledge_index') }}">{{ icon('grid') }}<em>Semua Artikel</em></a>
-                <a class="sidebar-link {% if request.args.get('status') == 'menunggu_review' %}active{% endif %}" href="{{ url_for('knowledge_index', status='menunggu_review') }}">{{ icon('clock') }}<em>Review Persetujuan</em></a>
-                <a class="sidebar-link {% if request.args.get('status') == 'published' %}active{% endif %}" href="{{ url_for('knowledge_index', status='published') }}">{{ icon('check') }}<em>Published</em></a>
-                <a class="sidebar-link {% if request.args.get('status') == 'archived' %}active{% endif %}" href="{{ url_for('knowledge_index', status='archived') }}">{{ icon('archive') }}<em>Archived</em></a>
-                <a class="sidebar-link {% if request.args.get('visibility') == 'publik' %}active{% endif %}" href="{{ url_for('knowledge_index', visibility='publik') }}">{{ icon('globe') }}<em>Artikel Publik</em></a>
-                <a class="sidebar-link {% if request.args.get('visibility') == 'internal' %}active{% endif %}" href="{{ url_for('knowledge_index', visibility='internal') }}">{{ icon('lock') }}<em>Artikel Internal</em></a>
-                <a class="sidebar-link {% if request.endpoint == 'knowledge_add' %}active{% endif %}" href="{{ url_for('knowledge_add') }}">{{ icon('plus') }}<em>Tulis Artikel</em></a>
-                <a class="sidebar-link {% if request.endpoint == 'knowledge_categories' %}active{% endif %}" href="{{ url_for('knowledge_categories') }}">{{ icon('tag') }}<em>Kelola Kategori</em></a>
-            </div>
-        </div>
-        {% endif %}
+        <a class="sidebar-link {% if request.endpoint == 'knowledge_index' and not request.args %}active{% endif %}" href="{{ url_for('knowledge_index') }}">{{ icon('grid') }}<em>Semua Artikel</em></a>
+        <a class="sidebar-link {% if request.args.get('status') == 'menunggu_review' %}active{% endif %}" href="{{ url_for('knowledge_index', status='menunggu_review') }}">{{ icon('clock') }}<em>Review Persetujuan</em></a>
+        <a class="sidebar-link {% if request.args.get('status') == 'published' %}active{% endif %}" href="{{ url_for('knowledge_index', status='published') }}">{{ icon('check') }}<em>Published</em></a>
+        <a class="sidebar-link {% if request.args.get('status') == 'archived' %}active{% endif %}" href="{{ url_for('knowledge_index', status='archived') }}">{{ icon('archive') }}<em>Archived</em></a>
+        <a class="sidebar-link {% if request.args.get('visibility') == 'publik' %}active{% endif %}" href="{{ url_for('knowledge_index', visibility='publik') }}">{{ icon('globe') }}<em>Artikel Publik</em></a>
+        <a class="sidebar-link {% if request.args.get('visibility') == 'internal' %}active{% endif %}" href="{{ url_for('knowledge_index', visibility='internal') }}">{{ icon('lock') }}<em>Artikel Internal</em></a>
+        <a class="sidebar-link {% if request.endpoint == 'knowledge_categories' %}active{% endif %}" href="{{ url_for('knowledge_categories') }}">{{ icon('tag') }}<em>Kelola Kategori</em></a>
+        {% else %}
+        <a class="sidebar-link {% if request.endpoint == 'admin' %}active{% endif %}" href="{{ url_for('admin') }}">{{ icon('dashboard') }}<em>Dashboard</em></a>
         <div class="sidebar-group" data-sidebar-group="admin-operasional">
             <button class="sidebar-group-toggle" type="button">{{ icon('box') }}<em>Operasional</em><b>{{ icon('chevron-down') }}</b></button>
             <div class="sidebar-group-items">
@@ -58,6 +52,7 @@
             </div>
         </div>
         <a class="sidebar-link {% if request.endpoint == 'laporan_pendapatan' %}active{% endif %}" href="{{ url_for('laporan_pendapatan') }}">{{ icon('chart') }}<em>Laporan Pendapatan</em></a>
+        {% endif %}
         {% elif user.role == 'manajer_cabang' %}
         {% if not in_knowledge %}<a class="sidebar-link {% if request.endpoint == 'manajer' %}active{% endif %}" href="{{ url_for('manajer') }}">{{ icon('dashboard') }}<em>Dashboard</em></a>{% endif %}
         <div class="sidebar-group" data-sidebar-group="manager-operasional">
